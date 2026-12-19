@@ -43,7 +43,7 @@ python3 --version   # должна быть >= 3.10
 ### Сборка (одна команда из корня репозитория)
 
 ```bash
-python3 scripts/fetch.py && python3 scripts/analyze.py
+python3 scripts/fetch.py && python3 scripts/analyze.py && python3 scripts/build_report.py
 ```
 
 1. `scripts/fetch.py` скачивает страницы передачи показаний двух
@@ -60,6 +60,12 @@ python3 scripts/fetch.py && python3 scripts/analyze.py
    `table2_fields.csv` (обязательные поля В2),
    `table3_categories.csv` и `overlap_metrics.csv` (матрица
    категорий и пересечение/объединение/Жаккар, В3).
+3. `scripts/build_report.py` собирает `reports/report.html` по
+   скиллу `html-report` (`.opencode/skills/html-report/`, шаблон +
+   `SKILL.md`): числа только из `data/processed/*.csv`, адреса
+   источников и даты выгрузки — из `data/raw/meta.csv`. Изменились
+   данные — перезапустите сборку, HTML руками не правьте.
 
-Чтобы пересчитать без повторной загрузки, достаточно второго
-скрипта — он работает только по сохранённым снимкам в `data/raw/`.
+Чтобы пересчитать без повторной загрузки, достаточно второго и
+третьего скриптов — они работают только по сохранённым данным в
+`data/raw/` и `data/processed/`.

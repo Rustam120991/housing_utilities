@@ -1,4 +1,6 @@
+import csv
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -92,6 +94,76 @@ class TestFetch(unittest.TestCase):
     def test_filename_has_date(self):
         f = load("fetch")
         self.assertEqual(f.raw_filename("astrg", "2026-12-19"), "astrg_2026-12-19.html")
+
+
+def write_csv(path: Path, headers, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=headers)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+class TestBuildReport(unittest.TestCase):
+    def test_report_uses_only_csv_numbers_and_fills_template(self):
+        b = load("build_report")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            proc = tmp / "processed"
+            raw = tmp / "raw"
+            write_csv(
+                proc / "table1_summary.csv",
+                ["supplier", "slug", "snapshot_file", "channels_count", "channels",
+                 "reference_phones_count", "mandatory_fields_count", "deadline_found",
+                 "deadline_quote", "extra_requirements_count", "extra_requirements"],
+                [
+                    {"supplier": "Поставщик А", "slug": "astrovodokanal",
+                     "snapshot_file": "astrovodokanal_2026-01-01.html", "channels_count": 3,
+                     "channels": "веб-форма; e-mail; телефон", "reference_phones_count": 5,
+                     "mandatory_fields_count": 3, "deadline_found": 1,
+                     "deadline_quote": "до 10 числа", "extra_requirements_count": 2,
+                     "extra_requirements": "формат показаний; антибот-поле"},
+                    {"supplier": "Поставщик Б", "slug": "astrg",
+                     "snapshot_file": "astrg_2026-01-01.html", "channels_count": 1,
+                     "channels": "веб-форма", "reference_phones_count": 0,
+                     "mandatory_fields_count": 1, "deadline_found": 0,
+                     "deadline_quote": "", "extra_requirements_count": 0,
+                     "extra_requirements": ""},
+                ],
+            )
+            write_csv(
+                proc / "table2_fields.csv",
+                ["supplier", "slug", "label", "category", "input_names"],
+                [{"supplier": "Поставщик А", "slug": "astrovodokanal",
+                  "label": "*Телефон", "category": "телефон", "input_names": "phone"}],
+            )
+            write_csv(
+                proc / "table3_categories.csv",
+                ["category", "astrovodokanal", "astrg"],
+                [{"category": "телефон", "astrovodokanal": 1, "astrg": 0}],
+            )
+            write_csv(
+                proc / "overlap_metrics.csv",
+                ["intersection", "union", "jaccard", "common_categories", "union_categories"],
+                [{"intersection": 1, "union": 4, "jaccard": "0.2500",
+                  "common_categories": "телефон", "union_categories": "телефон"}],
+            )
+            write_csv(
+                raw / "meta.csv",
+                ["supplier", "url", "fetch_date", "http_code", "size_bytes",
+                 "sha256", "filename", "error"],
+                [{"supplier": "astrovodokanal", "url": "https://example.test/a",
+                  "fetch_date": "2026-01-01", "http_code": 200, "size_bytes": 10,
+                  "sha256": "abc", "filename": "astrovodokanal_2026-01-01.html", "error": ""}],
+            )
+            html = b.render_report(
+                proc, raw, ROOT / ".opencode/skills/html-report/template.html"
+            )
+        self.assertNotIn("{{", html)
+        self.assertIn("0.2500", html)          # Жаккар из фикстуры, не из реального отчёта
+        self.assertIn("https://example.test/a", html)
+        self.assertIn("2026-01-01", html)
+        self.assertIn("до 10 числа", html)      # цитата срока из CSV
 
 
 if __name__ == "__main__":
