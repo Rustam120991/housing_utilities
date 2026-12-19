@@ -13,6 +13,11 @@
   вода ...                  то же без слэша
   ДА / НЕТ                  подтвердить / отменить черновик
 
+Напоминание «Необходимо передать показания ЖКУ!» бот сам шлёт
+15-го числа в 09:00 (REMINDER_DAY / REMINDER_TIME в конфиге);
+дата последней отправки — reminder_state.txt рядом с конфигом,
+повторов в тот же день нет.
+
 Остальные обязательные поля (лицевой счёт, телефон, серийный номер,
 e-mail) берутся из заполненного локально профиля
 data/processed/filled_meter_readings.json и в чат/лог полными не
@@ -66,7 +71,13 @@ class SubmitError(Exception):
 
 # --- конфиг и профиль -------------------------------------------------------
 
-def load_config(path: Path) -> tuple[str, str | None]:
+REMINDER_TEXT = "Необходимо передать показания ЖКУ!"
+REMINDER_HTML = f"<b>{REMINDER_TEXT}</b>"
+DEFAULT_REMINDER_DAY = 15
+DEFAULT_REMINDER_TIME = "09:00"
+
+
+def load_config(path: Path) -> tuple[str, str | None, int, str]:
     try:
         lines = Path(path).read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -81,7 +92,41 @@ def load_config(path: Path) -> tuple[str, str | None]:
     token = values.get("TELEGRAM_BOT_TOKEN", "")
     if token in _PLACEHOLDERS:
         raise BotConfigError(f"не задан TELEGRAM_BOT_TOKEN в {path}")
-    return token, values.get("TELEGRAM_CHAT_ID") or None
+    try:
+        reminder_day = int(values.get("REMINDER_DAY") or DEFAULT_REMINDER_DAY)
+        if not 1 <= reminder_day <= 28:
+            raise ValueError
+        reminder_time = values.get("REMINDER_TIME") or DEFAULT_REMINDER_TIME
+        hours, minutes = (int(part) for part in reminder_time.split(":"))
+        if not (0 <= hours <= 23 and 0 <= minutes <= 59):
+            raise ValueError
+    except ValueError:
+        raise BotConfigError("REMINDER_DAY должен быть 1–28, REMINDER_TIME — ЧЧ:ММ") from None
+    return token, values.get("TELEGRAM_CHAT_ID") or None, reminder_day, f"{hours:02d}:{minutes:02d}"
+
+
+def reminder_due(now, last_sent, day: int = DEFAULT_REMINDER_DAY, at_time: str = DEFAULT_REMINDER_TIME) -> bool:
+    hours, minutes = (int(part) for part in at_time.split(":"))
+    return (
+        now.day == day
+        and (now.hour, now.minute) >= (hours, minutes)
+        and last_sent != now.date()
+    )
+
+
+def check_reminder(now, state_path: Path, send, day: int = DEFAULT_REMINDER_DAY,
+                   at_time: str = DEFAULT_REMINDER_TIME) -> bool:
+    """Отправляет напоминание один раз в месяц; дата отправки — в state_path."""
+    try:
+        last_sent = date.fromisoformat(Path(state_path).read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        last_sent = None
+    if not reminder_due(now, last_sent, day, at_time):
+        return False
+    send(REMINDER_HTML)
+    Path(state_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(state_path).write_text(now.date().isoformat(), encoding="utf-8")
+    return True
 
 
 def load_profile(path: Path = DEFAULT_PROFILE) -> dict:
@@ -405,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
 
     config_path = Path(os.path.expanduser(args.config))
     try:
-        token, chat_id = load_config(config_path)
+        token, chat_id, reminder_day, reminder_time = load_config(config_path)
         if args.discover:
             return discover(token)
         if not chat_id:
@@ -429,7 +474,21 @@ def main(argv: list[str] | None = None) -> int:
     offset_path = config_path.parent / "offset.txt"
     offset = load_offset(offset_path)
     allowed = json.dumps(["message"])
+    reminder_state_path = config_path.parent / "reminder_state.txt"
+
+    def maybe_remind() -> None:
+        try:
+            if check_reminder(
+                datetime.now().astimezone(), reminder_state_path,
+                lambda text: api_call(token, "sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"}),
+                reminder_day, reminder_time,
+            ):
+                print(f"Напоминание отправлено ({REMINDER_TEXT})", flush=True)
+        except Exception as exc:
+            print(f"Напоминание не отправлено: {exc}", flush=True)
+
     print("Бот показаний запущен (Ctrl+C — выход).", flush=True)
+    maybe_remind()
     try:
         while True:
             try:
@@ -446,6 +505,7 @@ def main(argv: list[str] | None = None) -> int:
                 text = message.get("text") or ""
                 if text:
                     bot.handle_text(str(chat.get("id", "")), text)
+            maybe_remind()
     except KeyboardInterrupt:
         return 0
 

@@ -304,5 +304,46 @@ class TestTelegramMeterBot(unittest.TestCase):
         self.assertEqual(result, "OK газ: форма принята")
 
 
+class TestReminder15(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = load("telegram_meter_bot")
+
+    def test_due_logic(self):
+        import datetime as dt
+        at = lambda d, h=10: dt.datetime(2026, 12, d, h, 0)
+        # 15-е, после 09:00, ещё не отправляли в этом месяце — пора
+        self.assertTrue(self.b.reminder_due(at(15), None))
+        # раньше 09:00 — рано
+        self.assertFalse(self.b.reminder_due(at(15, 8), None))
+        # уже отправляли сегодня — дубля нет
+        self.assertFalse(self.b.reminder_due(at(15), dt.date(2026, 12, 15)))
+        # не 15-е число — рано
+        self.assertFalse(self.b.reminder_due(dt.datetime(2026, 12, 16, 10, 0), None))
+
+    def test_check_reminder_sends_once_and_persists(self):
+        import datetime as dt
+        import tempfile
+        sent = []
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "reminder_state.txt"
+            now = dt.datetime(2026, 12, 15, 10, 0)
+            self.assertTrue(self.b.check_reminder(now, state, sent.append))
+            self.assertFalse(self.b.check_reminder(now, state, sent.append))
+        self.assertEqual(sent, ["<b>Необходимо передать показания ЖКУ!</b>"])
+
+    def test_config_day_and_time(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "env"
+            cfg.write_text(
+                "TELEGRAM_BOT_TOKEN=token123\nTELEGRAM_CHAT_ID=42\n"
+                "REMINDER_DAY=15\nREMINDER_TIME=09:30\n",
+                encoding="utf-8",
+            )
+            token, chat_id, day, at = self.b.load_config(cfg)
+        self.assertEqual((token, chat_id, day, at), ("token123", "42", 15, "09:30"))
+
+
 if __name__ == "__main__":
     unittest.main()
