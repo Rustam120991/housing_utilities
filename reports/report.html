@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Передача показаний ЖКУ: каналы, обязательные поля и сроки</title>
+<style>
+  :root{--ink:#14202e;--muted:#66788c;--line:#d8e0e8;--accent:#2563eb;--bg:#f4f6f9;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 56px}
+  h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:32px 0 12px}
+  .conclusion{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:16px 20px;font-size:17px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi span{display:block;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi b{display:block;font-size:26px;line-height:1.25;margin:4px 0 2px}
+  .kpi i{font-style:normal;font-size:13px;font-weight:600}
+  .kpi i.up{color:#178a4c}
+  .kpi i.down{color:#c4362b}
+  .bar-row{display:grid;grid-template-columns:170px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  .bar-track{background:var(--card);border:1px solid var(--line);border-radius:6px;height:20px;overflow:hidden}
+  .bar-fill{background:var(--accent);height:100%}
+  .bar-value{text-align:right;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#eef2f7;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right}
+  .meta{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 20px}
+  .meta li{margin:8px 0}
+  .limits{color:var(--ink)}
+  footer{color:var(--muted);font-size:13px;margin-top:32px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <h1>Передача показаний ЖКУ: каналы, обязательные поля и сроки</h1>
+  <p class="sub">Поставщики: МУП г. Астрахани «Астрводоканал»; ООО «Газпром межрегионгаз Астрахань». Период снимка: 2026-12-19. Вопросы В1–В5 из PLAN.md.</p>
+
+  <h2>Вывод</h2>
+  <div class="conclusion"><p>У МУП г. Астрахани «Астрводоканал» обязательных полей* — 4, у ООО «Газпром межрегионгаз Астрахань» — 4; совпадает только 2 из 6 категорий (Жаккар 0.3333). Каналов передачи: 2 (веб-форма; e-mail) против 1 (веб-форма). Срок на страницах указан у 0 из 2 поставщиков; в выводе принят срок приёма до 20 числа каждого месяца по ответу пользователя (см. «Ограничения»).</p></div>
+
+  <h2>Ключевые показатели</h2>
+  <div class="kpis">
+    <!-- KPI: повторить блок 3-4 раза -->
+    <div class="kpi"><span>Обязательных полей *</span><b>4 / 4</b><i class="">В2, оба поставщика</i></div>
+    <div class="kpi"><span>Каналов передачи (макс.)</span><b>2</b><i class="up">веб-форма; e-mail</i></div>
+    <div class="kpi"><span>Индекс Жаккара полей</span><b>0.3333</b><i class="down">пересечение 2 из 6</i></div>
+    <div class="kpi"><span>Срок указан на странице</span><b>0 из 2</b><i class="">В4 по снимкам страниц</i></div>
+  </div>
+
+  <h2>Обязательные поля со звёздочкой (В2)</h2>
+  <div class="bars">
+    <div class="bar-row">
+      <div>МУП г. Астрахани «Астрводоканал»</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+      <div class="bar-value">4</div>
+    </div>
+    <div class="bar-row">
+      <div>ООО «Газпром межрегионгаз Астрахань»</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+      <div class="bar-value">4</div>
+    </div>
+  </div>
+
+  <h2>Сводка по вопросам плана</h2>
+  <table>
+    <thead>
+      <tr><th>Поставщик</th><th class="num">Обязательных полей*</th><th>Каналы; срок; доп. требования</th></tr>
+    </thead>
+    <tbody>
+      <!-- Повторять строку на каждую запись таблицы -->
+      <tr><td>МУП г. Астрахани «Астрводоканал»</td><td class="num">4</td><td class="num">каналов: 2 (веб-форма; e-mail); срок на странице: 0; доп. требований: 1 (согласие на обработку ПДн)</td></tr>
+      <tr><td>ООО «Газпром межрегионгаз Астрахань»</td><td class="num">4</td><td class="num">каналов: 1 (веб-форма); срок на странице: 0; доп. требований: 3 (формат показаний; согласие на обработку ПДн; антибот-поле)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Каналы передачи показаний (В1)</h2>
+  <div class="bars">
+    <div class="bar-row">
+      <div>МУП г. Астрахани «Астрводоканал»</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+      <div class="bar-value">2</div>
+    </div>
+    <div class="bar-row">
+      <div>ООО «Газпром межрегионгаз Астрахань»</div>
+      <div class="bar-track"><div class="bar-fill" style="width:50%"></div></div>
+      <div class="bar-value">1</div>
+    </div>
+  </div>
+
+  <h2>Обязательные поля (В2)</h2>
+  <table>
+    <thead><tr><th>Поставщик</th><th>Поле*</th><th>Категория</th><th>Поле формы (name)</th></tr></thead>
+    <tbody>
+      <tr><td>МУП г. Астрахани «Астрводоканал»</td><td>Лицевой счет (указывать л/с поставщика)</td><td>лицевой счёт</td><td>account_number</td></tr>
+      <tr><td>МУП г. Астрахани «Астрводоканал»</td><td>Ваш телефон</td><td>телефон</td><td>phone</td></tr>
+      <tr><td>МУП г. Астрахани «Астрводоканал»</td><td>Серийный номер счетчика</td><td>серийный номер счётчика</td><td>serialCold[];serialHot[]</td></tr>
+      <tr><td>МУП г. Астрахани «Астрводоканал»</td><td>Показание счетчика</td><td>показание счётчика</td><td>meterCold[];meterHot[]</td></tr>
+      <tr><td>ООО «Газпром межрегионгаз Астрахань»</td><td>Дата снятия показаний</td><td>дата снятия показаний</td><td>date-226</td></tr>
+      <tr><td>ООО «Газпром межрегионгаз Астрахань»</td><td>Номер лицевого счета</td><td>лицевой счёт</td><td>lic_number</td></tr>
+      <tr><td>ООО «Газпром межрегионгаз Астрахань»</td><td>Показания прибора учета</td><td>показание счётчика</td><td>pokaz_pribor</td></tr>
+      <tr><td>ООО «Газпром межрегионгаз Астрахань»</td><td>Адрес электронной почты</td><td>e-mail</td><td>email-685</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Совпадение категорий полей (В3)</h2>
+  <table>
+    <thead><tr><th>Категория</th><th class="num">МУП г. Астрахани «Астрводоканал»</th><th class="num">ООО «Газпром межрегионгаз Астрахань»</th></tr></thead>
+    <tbody>
+      <tr><td>лицевой счёт</td><td class="num">1</td><td class="num">1</td></tr>
+      <tr><td>телефон</td><td class="num">1</td><td class="num">0</td></tr>
+      <tr><td>серийный номер счётчика</td><td class="num">1</td><td class="num">0</td></tr>
+      <tr><td>показание счётчика</td><td class="num">1</td><td class="num">1</td></tr>
+      <tr><td>дата снятия показаний</td><td class="num">0</td><td class="num">1</td></tr>
+      <tr><td>e-mail</td><td class="num">0</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+  <p>Пересечение: 2 (лицевой счёт; показание счётчика); объединение: 6; индекс Жаккара: 0.3333.</p>
+
+  <h2>Как считали</h2>
+  <div class="meta">
+    <ul>
+      <li><strong>Источник данных:</strong> https://astrvodokanal.ru/abonentam/peredacha-pokazaniy-priborov-ucheta/index.php (выгрузка 2026-12-19); https://www.astrg.ru/?page_id=14208 (выгрузка 2026-12-19)</li>
+      <li><strong>Скрипт:</strong> scripts/fetch.py → scripts/analyze.py → scripts/build_report.py (числа — только из data/processed/*.csv)</li>
+      <li><strong>Период:</strong> снимок 2026-12-19</li>
+    </ul>
+  </div>
+
+  <h2>Ограничения</h2>
+  <p class="limits">Только 2 поставщика и один снимок на дату выгрузки: обобщений на все ЖКУ нет. «Мой МРЦ» в расчёты не входит (при запросе отдаёт 403). У astrg.ru самоподписанный сертификат: fetch.py не проверяет TLS только для этого хоста. Каналы задекларированы на страницах и не проверялись отправкой форм — персональные данные поставщикам не передавались. Срок на самих страницах передачи показаний не указан (В4); срок «до 20 числа каждого месяца» в выводе — ответ пользователя от 19.12.2026, сайтами не подтверждён: Газпром в новости от 08.10.2026 указывает передачу показаний до 25 числа.</p>
+
+  <footer>Отчёт сформирован 2026-12-19 по шаблону html-report.</footer>
+
+</main>
+</body>
+</html>

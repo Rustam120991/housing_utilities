@@ -1,0 +1,3 @@
+supplier,slug,snapshot_file,channels_count,channels,reference_phones_count,mandatory_fields_count,deadline_found,deadline_quote,extra_requirements_count,extra_requirements
+МУП г. Астрахани «Астрводоканал»,astrovodokanal,astrovodokanal_2026-12-19.html,2,веб-форма; e-mail,0,4,0,,1,согласие на обработку ПДн
+ООО «Газпром межрегионгаз Астрахань»,astrg,astrg_2026-12-19.html,1,веб-форма,4,4,0,,3,формат показаний; согласие на обработку ПДн; антибот-поле

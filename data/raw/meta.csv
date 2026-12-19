@@ -1,0 +1,3 @@
+supplier,url,fetch_date,http_code,size_bytes,sha256,filename,error
+astrovodokanal,https://astrvodokanal.ru/abonentam/peredacha-pokazaniy-priborov-ucheta/index.php,2026-12-19,200,42642,d3c9cedf9aa7c14a1b573758c81093be185ee5aed99d1a9bb101877529995f0e,astrovodokanal_2026-12-19.html,
+astrg,https://www.astrg.ru/?page_id=14208,2026-12-19,200,127902,1ffa518bc2591839b1d4b2a33c0779296f7b4a34c0f42c52e6646997ff7b589d,astrg_2026-12-19.html,

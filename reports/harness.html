@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Харнесс проекта «Передача показаний ЖКУ»</title>
+<style>
+  :root{--ink:#14202e;--muted:#66788c;--line:#d8e0e8;--accent:#2563eb;--bg:#f4f6f9;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 56px}
+  h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  h2{font-size:19px;margin:32px 0 12px}
+  .conclusion{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:16px 20px;font-size:17px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi span{display:block;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi b{display:block;font-size:26px;line-height:1.25;margin:4px 0 2px}
+  .kpi i{font-style:normal;font-size:13px;font-weight:600}
+  .kpi i.up{color:#178a4c}
+  .kpi i.down{color:#c4362b}
+  .bar-row{display:grid;grid-template-columns:170px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  .bar-track{background:var(--card);border:1px solid var(--line);border-radius:6px;height:20px;overflow:hidden}
+  .bar-fill{background:var(--accent);height:100%}
+  .bar-value{text-align:right;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#eef2f7;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right}
+  .meta{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 20px}
+  .meta li{margin:8px 0}
+  .limits{color:var(--ink)}
+  footer{color:var(--muted);font-size:13px;margin-top:32px}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <h1>Харнесс проекта «Передача показаний ЖКУ»</h1>
+  <p class="sub">Что реально настроено в репозитории и в глобальной конфигурации opencode на 19.12.2026 — и что намеренно не подключено.</p>
+
+  <h2>Вывод</h2>
+  <div class="conclusion"><p>Проектный харнесс минимальный: правила в <code>AGENTS.md</code>, один субагент-гейт (<code>plan-reviewer</code>), один скилл (<code>html-report</code>) и три скрипта сборки по цепочке <code>fetch → analyze → build_report</code>. MCP в проекте не закреплён: единственный подключённый сервер (<code>basic-memory</code>) глобальный и в работе над ЖКУ не использовался, playwright и context7 из примера задания в файлах отсутствуют.</p></div>
+
+  <h2>Ключевые показатели</h2>
+  <div class="kpis">
+    <div class="kpi"><span>Субагентов в проекте</span><b>1</b><i>plan-reviewer</i></div>
+    <div class="kpi"><span>Скиллов в проекте</span><b>1</b><i>html-report</i></div>
+    <div class="kpi"><span>MCP в проекте</span><b>0</b><i>глобально подключён 1</i></div>
+    <div class="kpi"><span>Своих команд</span><b>0</b><i>нет .opencode/commands/</i></div>
+  </div>
+
+  <h2>Схема</h2>
+  <div class="meta">
+    <ul>
+      <li><strong>Шаг 1.</strong> Пользователь ставит задачу (шаги курса и правки).</li>
+      <li><strong>Шаг 2.</strong> opencode (модель Muse Ember 1.1 Free) читает <code>AGENTS.md</code> — контракт проекта: тема, структуру <code>scripts/ → data/ → reports/</code>, правила (сырьё руками не править, цифры только кодом, секреты только в <code>.env</code>, push только по явной просьбе).</li>
+      <li><strong>Шаг 3.</strong> По мере задачи подключаются субагент <code>plan-reviewer</code>, скилл <code>html-report</code> и глобальные плагины/MCP из конфигурации пользователя.</li>
+      <li><strong>Шаг 4.</strong> Работают скрипты: <code>scripts/fetch.py</code> → <code>data/raw/</code>, <code>scripts/analyze.py</code> → <code>data/processed/</code>, <code>scripts/build_report.py</code> → <code>reports/report.html</code>.</li>
+      <li><strong>Шаг 5.</strong> Проверка: тесты <code>tests/test_scripts.py</code>, пересборка с чистого <code>data/processed/</code>, сверка с <code>data/raw/</code>, <code>git status</code> и diff (AGENTS.md, «Проверка»).</li>
+    </ul>
+  </div>
+
+  <h2>Элементы харнесса</h2>
+  <table>
+    <thead>
+      <tr><th>Элемент</th><th>Тип</th><th>Где настроен</th><th>Что делает</th><th>Зачем в проекте</th><th>Права</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>opencode + модель Muse Ember 1.1 Free</td><td>среда</td>
+        <td>~/.config/opencode/opencode.json (глобально); проектного opencode.json нет</td>
+        <td>Запускает агента, инструменты, субагентов и MCP</td>
+        <td>Через неё идёт вся работа по шагам курса</td>
+        <td>Из глобальной конфигурации пользователя; в репозиторий не зашита</td>
+      </tr>
+      <tr>
+        <td>AGENTS.md</td><td>правила проекта</td>
+        <td>AGENTS.md</td>
+        <td>Тема и вопросы, источники и ограничения, структура папок, правила данных и секретов, проверка перед сдачей</td>
+        <td>Главный контракт проекта: что можно и что нельзя агенту</td>
+        <td>Push — только по явной просьбе; data/raw/ руками не править; токены — только в .env</td>
+      </tr>
+      <tr>
+        <td>PLAN.md + PLAN_REVIEW.md</td><td>гейт-артефакты</td>
+        <td>корень репозитория</td>
+        <td>План исследования (В1–В5, источники, метод, ограничения) и вердикт ревью</td>
+        <td>Gate перед сбором данных (шаг 6)</td>
+        <td>Сюда пишет только plan-reviewer (см. ниже); остальным — вход для чтения</td>
+      </tr>
+      <tr>
+        <td>plan-reviewer</td><td>субагент</td>
+        <td>.opencode/agents/plan-reviewer.md</td>
+        <td>Проверяет PLAN.md: измеримость вопросов, тестовый curl источника с куском ответа, метод на 3–4 дня, раздел «Ограничения»; пишет APPROVED или NEEDS REVISION</td>
+        <td>Gate перед сбором данных: план и источник проверены до выгрузки</td>
+        <td>edit: deny *, allow только PLAN_REVIEW.md; shell: ask *, allow curl *</td>
+      </tr>
+      <tr>
+        <td>html-report</td><td>skill</td>
+        <td>.opencode/skills/html-report/ (SKILL.md + template.html)</td>
+        <td>Собирает HTML-отчёт по готовому шаблону; все плейсхолдеры заменяются, проверка поиском по файлу даёт 0 остатков</td>
+        <td>Единый вид report.html при каждой пересборке; скилл в git — отчёт пересоберёт любой клон</td>
+        <td>Frontmatter прав не задаёт; по инструкции скилла: числа только из скриптов, CSS/структуру не менять, без внешних ссылок</td>
+      </tr>
+      <tr>
+        <td>fetch.py</td><td>скрипт</td>
+        <td>scripts/fetch.py</td>
+        <td>GET двух страниц поставщиков → data/raw/&lt;supplier&gt;_ГГГГ-ММ-ДД.html + meta.csv (URL, дата, HTTP, размер, SHA-256)</td>
+        <td>Снимок данных с датой выгрузки в имени файла</td>
+        <td>Сеть только к двум URL из PLAN.md; TLS не проверяет только для astrg.ru; пишет только в data/raw/</td>
+      </tr>
+      <tr>
+        <td>analyze.py</td><td>скрипт</td>
+        <td>scripts/analyze.py</td>
+        <td>Считает В1–В5 по правилам PLAN.md → 4 CSV в data/processed/</td>
+        <td>Каждую цифру отчёта считает код, а не ввод вручную</td>
+        <td>Читает data/raw/, пишет data/processed/; парсинг только stdlib</td>
+      </tr>
+      <tr>
+        <td>build_report.py</td><td>скрипт</td>
+        <td>scripts/build_report.py</td>
+        <td>Шаблон html-report + data/processed/*.csv + meta.csv → reports/report.html</td>
+        <td>Воспроизводимый отчёт одной командой из README</td>
+        <td>Читает processed/meta/шаблон, пишет reports/report.html; заполненные пользователем личные поля не читает</td>
+      </tr>
+      <tr>
+        <td>tests/test_scripts.py</td><td>тесты</td>
+        <td>tests/test_scripts.py</td>
+        <td>unittest на фикстурах: подсчёты analyze, имя файла fetch, рендер build_report без плейсхолдеров и с числами только из CSV</td>
+        <td>Защита от ручных цифр и регрессий подсчёта</td>
+        <td>Пишет только во временные каталоги тестов</td>
+      </tr>
+      <tr>
+        <td>superpowers</td><td>плагин (глобальный)</td>
+        <td>~/.config/opencode/opencode.json → plugins</td>
+        <td>Даёт процессные скиллы (brainstorming, writing-plans, TDD и др.)</td>
+        <td>Использовался в этом проекте: план и TDD-цикл для скриптов</td>
+        <td>Правила скиллов уступают прямым указаниям пользователя и AGENTS.md; в репозитории не лежит</td>
+      </tr>
+      <tr>
+        <td>basic-memory</td><td>MCP (глобальный)</td>
+        <td>~/.config/opencode/opencode.json → mcp.servers.basic-memory («uvx basic-memory mcp»); проектного opencode.json нет</td>
+        <td>Локальный MCP-сервер памяти между сессиями</td>
+        <td>В этом проекте не использовался (ни одного вызова): остаётся как пользовательский уровень памяти между проектами; сборка отчёта от него не зависит — это честная причина, почему не отключён глобально</td>
+        <td>Локальный процесс; чтение/запись заметок памяти; в git не попадает и клону не нужен</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Отдельно: намеренно не подключено</h2>
+  <div class="meta">
+    <ul>
+      <li><strong>playwright (MCP)</strong> — отсутствует и в проекте, и в глобальной конфигурации (единственный MCP там basic-memory). Не нужен: обе страницы отдают серверный HTML обычным GET — сверка с источником делается curl в plan-reviewer и urllib в fetch.py, JS-рендер не требуется.</li>
+      <li><strong>context7 (MCP)</strong> — отсутствует. Не нужен: скрипты используют только стандартную библиотеку Python (urllib, html.parser, csv, re), свежая документация внешних библиотек не требуется.</li>
+      <li><strong>.opencode/commands/</strong> — папки нет, свои слэш-команды не заводили: процессы описаны в AGENTS.md и скилле html-report, а сборка — одной командой в README.</li>
+      <li><strong>Проектного opencode.json</strong> — нет намеренно: модель, плагины и MCP берутся из глобальной конфигурации пользователя. Цена решения: клон репозитория не воспроизводит глобальные плагины/MCP (в таблице они помечены «глобальный»); сами данные и отчёт при этом пересобираются только скриптами из репозитория.</li>
+      <li><strong>analytics-reviewer</strong> — есть только глобально (~/.config/opencode/agents/analytics-reviewer.md), в репозиторий не добавлен и в шагах этого проекта не вызывался; проверяющим субагентом здесь был проектный plan-reviewer.</li>
+      <li><strong>Внешние CDN, шрифты и картинки из сети в отчётах</strong> — запрещены скиллом html-report: report.html самодостаточен.</li>
+      <li><strong>Автоматическая отправка показаний поставщикам</strong> — не подключена намеренно: fetch.py делает только GET снимков, формы не заполняются и не отправляются, персональные данные в автоматику не попадают (AGENTS.md).</li>
+    </ul>
+  </div>
+
+  <h2>Как считали</h2>
+  <div class="meta">
+    <ul>
+      <li><strong>Источники:</strong> AGENTS.md; .opencode/agents/plan-reviewer.md; .opencode/skills/html-report/SKILL.md и template.html; отсутствие opencode.json и .opencode/commands/ в проекте (проверено листингом репозитория); глобальный ~/.config/opencode/opencode.json (plugins, mcp.servers) и ~/.config/opencode/agents/.</li>
+      <li><strong>Скрипт:</strong> отчёт собран вручную по шаблону скилла html-report (CSS — из template.html без изменений); числа KPI — подсчёт по фактическим файлам выше на 19.12.2026.</li>
+      <li><strong>Период:</strong> снимок конфигурации на 19.12.2026.</li>
+    </ul>
+  </div>
+
+  <h2>Ограничения</h2>
+  <p class="limits">Отчёт описывает только файлы на дату выше: глобальная конфигурация (~/.config/opencode/) не входит в репозиторий и у другого пользователя может отличаться, поэтому строки про superpowers и basic-memory не воспроизводятся клоном. Команды /mcps в интерфейсе opencode агент прочитать не может — список MCP взят из файла глобальной конфигурации и каталога инструментов сессии, где виден только basic-memory; если пользователь подключит ещё серверы, таблицу нужно пересобрать. Этот файл лежит в reports/ и по .gitignore в git не попадает — он снимок состояния, а не самонастраивающийся артефакт.</p>
+
+  <footer>Отчёт сформирован 19.12.2026 по шаблону html-report.</footer>
+
+</main>
+</body>
+</html>
