@@ -11,9 +11,7 @@
 
 1. МУП г. Астрахани «Астрводоканал» — «Передача показаний приборов учёта»:
    https://astrvodokanal.ru/abonentam/peredacha-pokazaniy-priborov-ucheta/index.php
-2. «Мой МРЦ» (моймрц.рф):
-   https://xn--i1afbgm0b.xn--p1ai/
-3. astrg.ru — страница передачи показаний (`page_id=14208`):
+2. astrg.ru — страница передачи показаний (`page_id=14208`):
    https://www.astrg.ru/?page_id=14208
 
 ## Структура папок
@@ -48,7 +46,7 @@ python3 scripts/fetch.py && python3 scripts/analyze.py && python3 scripts/build_
 
 1. `scripts/fetch.py` скачивает страницы передачи показаний двух
    доступных поставщиков (Астрводоканал и Газпром межрегионгаз
-   Астрахань; «Мой МРЦ» отдаёт 403 — см. `PLAN.md` §3/§6) в
+   Астрахань) в
    `data/raw/<supplier>_YYYY-MM-DD.html` — дата выгрузки в имени
    файла — и пишет `data/raw/meta.csv` (URL, дата, HTTP-код,
    размер, SHA-256). Для astrg.ru TLS не проверяется (сертификат
