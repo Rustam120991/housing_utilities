@@ -166,5 +166,143 @@ class TestBuildReport(unittest.TestCase):
         self.assertIn("до 10 числа", html)      # цитата срока из CSV
 
 
+class TestTelegramMeterBot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = load("telegram_meter_bot")
+
+    def make_bot(self):
+        self.sent = []
+        self.submitted = []
+        profile = {
+            "water": {"account": "1234567890", "phone": "+70000000000", "serial": "555123"},
+            "gas": {"account": "999888777", "email": "a@example.ru", "phone": "+70000000000"},
+        }
+        return self.b.MeterBot(
+            owner_chat_id="42",
+            profile=profile,
+            send=lambda text: self.sent.append(text),
+            submit_water=lambda readings: self.submitted.append(("water", readings)) or "OK вода",
+            submit_gas=lambda readings: self.submitted.append(("gas", readings)) or "OK газ",
+        )
+
+    def test_gas_requires_confirmation_before_submit(self):
+        bot = self.make_bot()
+        bot.handle_text("42", "/gas 123")
+        self.assertEqual(self.submitted, [])
+        self.assertIn("123", self.sent[-1])
+        bot.handle_text("42", "ДА")
+        self.assertEqual(self.submitted, [("gas", {"reading": "123"})])
+        self.assertIn("OK газ", self.sent[-1])
+
+    def test_stranger_ignored_and_cancel(self):
+        bot = self.make_bot()
+        self.assertEqual(bot.handle_text("999", "/gas 123"), "")
+        bot.handle_text("42", "/gas 123")
+        bot.handle_text("42", "НЕТ")
+        self.assertEqual(self.submitted, [])
+
+    def test_water_two_values_comma_normalized(self):
+        bot = self.make_bot()
+        bot.handle_text("42", "/water 12,5 7.25")
+        bot.handle_text("42", "да")
+        self.assertEqual(
+            self.submitted,
+            [("water", {"cold": "12.5", "hot": "7.25"})],
+        )
+
+    def test_plain_gas_and_water_variables(self):
+        bot = self.make_bot()
+        bot.handle_text("42", "газ 456")
+        bot.handle_text("42", "ДА")
+        self.assertEqual(self.submitted, [("gas", {"reading": "456"})])
+        bot.handle_text("42", "вода 10 20")
+        bot.handle_text("42", "ДА")
+        self.assertEqual(self.submitted[-1], ("water", {"cold": "10", "hot": "20"}))
+
+    def test_water_single_number(self):
+        bot = self.make_bot()
+        bot.handle_text("42", "вода 42")
+        bot.handle_text("42", "ДА")
+        self.assertEqual(self.submitted, [("water", {"cold": "42"})])
+
+    def test_no_separate_water_cold_hot_commands(self):
+        bot = self.make_bot()
+        reply = bot.handle_text("42", "/water_cold 123")
+        self.assertEqual(self.submitted, [])
+        self.assertIn("/water", reply)
+        self.assertIsNone(bot.draft if hasattr(bot, "draft") else None)
+
+    def test_gas_rejects_decimal(self):
+        bot = self.make_bot()
+        reply = bot.handle_text("42", "/gas 12.5")
+        self.assertIn("целое", reply)
+        self.assertEqual(self.submitted, [])
+
+    def test_water_payload_fields(self):
+        captured = {}
+
+        class Resp:
+            status = 200
+            def read(self): return b"<div>ok</div>"
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def opener(request, timeout=None):
+            captured["url"] = request.full_url
+            captured["data"] = request.data.decode()
+            return Resp()
+
+        profile = {"account": "1234567890", "phone": "+70000000000", "serial": "555123"}
+        # первый вызов opener — GET страницы (cookies), второй — POST формы
+        calls = []
+
+        def opener2(request, timeout=None):
+            calls.append(request)
+            if len(calls) == 2:
+                captured["data"] = request.data.decode()
+            return Resp()
+
+        result = self.b.submit_water(profile, {"cold": "12.5"}, opener2)
+        self.assertIn("account_number=1234567890", captured["data"])
+        self.assertIn("serialCold", captured["data"])
+        self.assertIn("meterCold", captured["data"])
+        self.assertEqual(result, "OK вода: форма принята")
+
+    def test_gas_payload_fields(self):
+        page = (
+            '<input type="hidden" name="_wpcf7" value="14220">'
+            '<input type="hidden" name="_wpcf7_version" value="6.2.6">'
+            '<input type="hidden" name="text-honey-time-start" value="1700000000">'
+            '<input type="hidden" name="text-honey-time-check" value="60">'
+        ).encode()
+        captured = {}
+
+        class Resp:
+            status = 200
+            def __init__(self, body): self.body = body
+            def read(self): return self.body
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        calls = []
+
+        def opener(request, timeout=None):
+            calls.append(request)
+            if len(calls) == 1:
+                return Resp(page)
+            captured["url"] = request.full_url
+            captured["data"] = request.data.decode()
+            return Resp(b'{"status":"mail_sent"}')
+
+        profile = {"account": "999888777", "email": "a@example.ru", "phone": "+70000000000"}
+        result = self.b.submit_gas(profile, {"reading": "123"}, opener, today="2026-12-19")
+        self.assertIn("lic_number=999888777", captured["data"])
+        self.assertIn("pokaz_pribor=123", captured["data"])
+        self.assertIn("date-226=2026-12-19", captured["data"])
+        self.assertIn("text-honey=", captured["data"])
+        self.assertEqual(result, "OK газ: форма принята")
+
+
 if __name__ == "__main__":
     unittest.main()
